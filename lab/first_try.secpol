@@ -1,0 +1,13 @@
+# what we wrote by hand on the first day
+type thermo_t;
+type panel_t;
+allow thermo_t self:ability {
+    io
+    mem_phys
+    interrupt
+    public_channel
+};
+allow panel_t self:ability {
+    public_channel
+};
+allow panel_t thermo_t:channel connect;
