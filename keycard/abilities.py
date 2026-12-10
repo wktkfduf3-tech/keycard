@@ -1,0 +1,86 @@
+"""QNX 8.0 procmgr abilities, as listed in the QNX OS System Security Guide,
+"Abilities Reference" (com.qnx.doc.security.system/topic/manual/abilities_reference.html).
+
+name -> (privileged, subrange meaning or None, what needs it)
+"""
+
+ABILITIES = {
+    "able_create": (True, None, "procmgr_ability_create(), procmgr_ability_lookup()"),
+    "able_priv": (True, None, "enable a denied privileged ability, add subranges"),
+    "channel_connect": (True, "channel type IDs", "connect to channels with a non-zero type ID"),
+    "child_newapp": (True, None, "spawn with POSIX_SPAWN_NEWAPP / SPAWN_NEWAPP"),
+    "chroot": (True, "0 and 1", "chroot()"),
+    "clockset": (True, "times (ns)", "clock_settime(), settimeofday(), ClockAdjust(), ClockTime()"),
+    "confset": (True, "_CS_* names", "confstr() set"),
+    "connection": (True, None, "MsgSendPulse()/SIGEV_PULSE to channels of other user IDs"),
+    "cpumode": (True, "modes", "change CPU power-management mode"),
+    "default_timer_tolerance": (True, None, "procmgr_timer_tolerance() for another process"),
+    "event": (True, "trigger bits", "procmgr_event_trigger()"),
+    "fork": (False, None, "fork()"),
+    "getid": (True, None, "getpgid(), getsid() outside the caller's session"),
+    "high_resolution_timer": (True, None, "timer tolerance below the clock period"),
+    "hyp": (True, None, "reserved for the hypervisor"),
+    "interrupt": (True, "interrupt sources", "InterruptAttachEvent(), InterruptAttachThread()"),
+    "io": (True, "level 0 or 1", "ThreadCtl(_NTO_TCTL_IO / _NTO_TCTL_IO_PRIV / _NTO_TCTL_IO_LEVEL)"),
+    "mac_policy": (True, None, "change the enforced security policy"),
+    "map_fixed": (False, "virtual addresses", "mmap() with MAP_FIXED"),
+    "mem_add": (True, "physical addresses", "add physical memory"),
+    "mem_lock": (True, "virtual addresses", "mlock(), mlockall()"),
+    "mem_peer": (True, "peer user IDs", "manipulate a peer process's memory"),
+    "mem_phys": (True, "physical addresses", "mmap(MAP_PHYS), mmap_device_io(), mmap_device_memory(), shm_ctl(SHMCTL_PHYS)"),
+    "mem_special": (True, None, "shm_ctl_special()"),
+    "mountifs": (True, None, "mount secondary image filesystems"),
+    "msg_queue": (True, None, "create kernel message queues"),
+    "pathspace": (True, None, "resmgr_attach(), pathmgr_symlink()"),
+    "path_trust": (True, None, "mark filesystems trusted"),
+    "pgrp": (False, "process IDs", "setpgrp(), procmgr_session()"),
+    "power": (True, None, "set power-management parameters"),
+    "priority": (True, "priorities", "pthread_setschedparam(), pthread_setschedprio(), sched_setparam(), sched_setscheduler(), SchedSet(), priority-ceiling mutexes"),
+    "privreg": (True, None, "devctl(DCMD_PROC_GETREGSET / SETREGSET)"),
+    "prot_exec": (False, "virtual addresses", "mmap()/mmap_peer() with PROT_EXEC and without PROT_WRITE"),
+    "prot_write_and_exec": (False, "virtual addresses", "mmap()/mprotect() with PROT_WRITE|PROT_EXEC"),
+    "public_channel": (False, None, "ChannelCreate() without _NTO_CHF_PRIVATE, dispatch_create(), name_attach()"),
+    "rconstraint": (False, None, "not used"),
+    "reboot": (True, None, "sysmgr_reboot()"),
+    "rlimit": (True, "limits", "setrlimit() raising hard limits"),
+    "rlimit_peer": (True, "user IDs", "change resource limits of other processes"),
+    "rsrcdbmgr": (True, None, "rsrcdbmgr*()"),
+    "runstate": (True, None, "CPU offlining"),
+    "runstate_burst": (True, None, "no longer supported"),
+    "sandbox": (True, None, "not used"),
+    "schedule": (True, None, "SchedCtl(SCHED_CONFIGURE), scheduling of other-UID processes"),
+    "server_monitor": (True, None, "unresponsive-server notifications"),
+    "session": (True, "session IDs", "procmgr_session()"),
+    "setgid": (True, "group IDs", "setgid(), setegid(), setregid(), setgroups()"),
+    "settypeid": (True, "type IDs", "posix_spawn() with a type ID, secpol_transition_type()"),
+    "setuid": (True, "user IDs", "setuid(), seteuid(), setreuid()"),
+    "sigev_thread": (False, None, "SIGEV_THREAD events"),
+    "signal": (True, "signals", "kill(), sigqueue(), SignalKill()"),
+    "spawn": (False, None, "exec*(), spawn*(), posix_spawn()"),
+    "spawn_setgid": (True, "group IDs", "posix_spawn() child group ID"),
+    "spawn_setuid": (True, "user IDs", "posix_spawn() child user ID"),
+    "srandom": (True, None, "SysSrandom()"),
+    "swap": (True, None, "configure the memory swapper"),
+    "trace": (True, None, "control kernel tracing"),
+    "umask": (True, None, "umask of a process with another effective UID"),
+    "untrusted_exec": (False, None, "execute from an untrusted filesystem"),
+    "wait": (True, "child process IDs", "wait*() for children with a different UID"),
+    "xprocess_able": (True, None, "change another process's abilities"),
+    "xprocess_debug": (True, "user IDs", "open /proc/<pid>/as or ctl for writing"),
+    "xprocess_mem_read": (True, "user IDs", "open /proc/<pid>/as for reading"),
+    "xprocess_query": (True, "user IDs", "query other processes"),
+    # custom abilities provided by components
+    "network/privport": (True, None, "io-sock: bind a privileged (low-numbered) port"),
+    "network/rawsocket": (True, None, "io-sock: open raw sockets"),
+    "network/reuseport": (True, None, "io-sock: SO_REUSEPORT / IP_BINDMULTI across users"),
+    "network/admin": (True, None, "io-sock: create and bring up interfaces"),
+    "network/ipsec": (True, None, "io-sock: administer IPsec"),
+}
+
+
+def privileged(name):
+    return ABILITIES.get(name, (True, None, ""))[0]
+
+
+def known(name):
+    return name in ABILITIES
