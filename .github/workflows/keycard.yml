@@ -1,0 +1,18 @@
+name: keycard
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - run: python -m unittest discover -s tests -v
+      - name: Policy of the example must not gain privileges silently
+        run: |
+          keycard gen examples/cabin -o new.secpol
+          keycard diff examples/cabin/policy/cabin.secpol new.secpol --fail-on privileged
+      - name: Bring-up policy report (informational)
+        run: keycard check examples/cabin examples/cabin/policy/dev.secpol || true
