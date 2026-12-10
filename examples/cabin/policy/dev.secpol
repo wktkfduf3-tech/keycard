@@ -1,0 +1,47 @@
+# Bring-up policy for the cabin system (the kind every project starts with):
+# abilities were added whenever something failed with EPERM on the bench.
+
+type cabin_ui_t;
+type diag_gw_t;
+type door_ctrl_t;
+type media_t;
+type vlog_t;
+
+# cabin_ui needed the backlight once; copied door_ctrl's block to get going
+allow cabin_ui_t self:ability {
+    io
+    mem_phys
+    priority
+    spawn
+    public_channel
+};
+
+allow diag_gw_t self:ability {
+    clockset
+    signal
+    spawn
+    setuid
+};
+
+allow door_ctrl_t self:ability {
+    interrupt
+    io
+    mem_phys
+    priority
+    public_channel
+};
+
+allow media_t self:ability {
+    priority
+    public_channel
+};
+
+allow vlog_t self:ability {
+    pathspace
+    public_channel
+};
+
+allow cabin_ui_t door_ctrl_t:channel connect;
+allow cabin_ui_t media_t:channel connect;
+allow { cabin_ui_t diag_gw_t media_t } vlog_t:channel connect;
+allow diag_gw_t door_ctrl_t:channel connect;
