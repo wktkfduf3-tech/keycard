@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keycard-qnx"
+version = "0.1.0"
+description = "Least-privilege QNX 8.0 security policies from C/C++ source code"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+
+[project.scripts]
+keycard = "keycard.cli:main"
+
+[tool.setuptools]
+packages = ["keycard"]
